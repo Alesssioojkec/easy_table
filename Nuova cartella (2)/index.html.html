@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Easy Table - Gestione Prenotazioni</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #f0f4ff 0%, #f8f0ff 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+
+        header {
+            background: white;
+            padding: 20px 0;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        h1 {
+            font-size: 32px;
+            background: linear-gradient(135deg, #2563eb 0%, #9333ea 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .subtitle {
+            color: #666;
+            font-size: 12px;
+            margin-top: 5px;
+        }
+
+        button {
+            padding: 12px 24px;
+            background: linear-gradient(135deg, #2563eb 0%, #7c3aed 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: transform 0.3s;
+        }
+
+        button:hover {
+            transform: scale(1.05);
+        }
+
+        main {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+
+        .success-msg {
+            background: linear-gradient(135deg, #4ade80 0%, #22c55e 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            animation: slideDown 0.5s ease-out;
+        }
+
+        @keyframes slideDown {
+            from { transform: translateY(-20px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .container {
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 40px;
+        }
+
+        @media (max-width: 1024px) {
+            .container {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .form-card {
+            background: white;
+            padding: 32px;
+            border-radius: 16px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+            position: sticky;
+            top: 100px;
+        }
+
+        .form-card h2 {
+            font-size: 24px;
+            margin-bottom: 10px;
+            color: #1f2937;
+        }
+
+        .form-card p {
+            color: #666;
+            font-size: 14px;
+            margin-bottom: 25px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 14px;
+            font-family: inherit;
+            transition: all 0.3s;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: #2563eb;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+        }
+
+        input.error, select.error, textarea.error {
+            border-color: #ef4444;
+        }
+
+        .error-msg {
+            color: #ef4444;
+            font-size: 12px;
+            margin-top: 5px;
+            display: none;
+        }
+
+        .error-msg.show {
+            display: block;
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        .submit-btn {
+            width: 100%;
+            padding: 14px;
+            margin-top: 30px;
+            font-size: 16px;
+            font-weight: 700;
+        }
+
+        .submit-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .bookings-card {
+            background: white;
+            padding: 32px;
+            border-radius: 16px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+            display: none;
+        }
+
+        .bookings-card.show {
+            display: block;
+        }
+
+        .bookings-card h2 {
+            font-size: 24px;
+            margin-bottom: 25px;
+            color: #1f2937;
+        }
+
+        .booking-item {
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 15px;
+            transition: all 0.3s;
+        }
+
+        .booking-item:hover {
+            border-color: #2563eb;
+            box-shadow: 0 5px 15px rgba(37, 99, 235, 0.2);
+        }
+
+        .booking-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 15px;
+        }
+
+        .booking-name {
+            font-size: 18px;
+            font-weight: 700;
+            color: #1f2937;
+        }
+
+        .booking-id {
+            font-size: 12px;
+            color: #999;
+            margin-top: 3px;
+        }
+
+        .delete-btn {
+            background: #ef4444;
+            padding: 8px 16px;
+            font-size: 14px;
+        }
+
+        .booking-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+
+        .booking-field {
+            background: #f3f4f6;
+            padding: 12px;
+            border-radius: 8px;
+        }
+
+        .booking-field-label {
+            font-weight: 600;
+            color: #666;
+            font-size: 13px;
+            margin-bottom: 5px;
+        }
+
+        .booking-field-value {
+            font-weight: 700;
+            color: #2563eb;
+            font-size: 16px;
+        }
+
+        .booking-note {
+            background: #f3f4f6;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+        }
+
+        .booking-note-label {
+            font-weight: 600;
+            color: #666;
+            font-size: 13px;
+            margin-bottom: 5px;
+        }
+
+        .booking-note-text {
+            color: #333;
+            font-size: 14px;
+        }
+
+        .booking-date {
+            font-size: 11px;
+            color: #999;
+        }
+
+        .empty-msg {
+            text-align: center;
+            padding: 40px 20px;
+            color: #999;
+        }
+
+        .bookings-list {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="header-content">
+            <div>
+                <h1>EASY TABLE</h1>
+                <p class="subtitle">Gestione Prenotazioni Tavole da Disegno</p>
+            </div>
+            <button onclick="toggleBookings()" id="toggleBtn">Visualizza Prenotazioni (0)</button>
+        </div>
+    </header>
+
+    <main>
+        <div id="successMsg"></div>
+
+        <div class="container">
+            <!-- Form -->
+            <div class="form-card">
+                <h2>Nuova Prenotazione</h2>
+                <p>Compila tutti i campi obbligatori</p>
+
+                <div class="form-group">
+                    <label>Nome Cliente *</label>
+                    <input type="text" id="nomeInput" placeholder="Es. Mario Rossi">
+                    <div class="error-msg" id="errNome">Nome obbligatorio</div>
+                </div>
+
+                <div class="form-group">
+                    <label>Classe *</label>
+                    <select id="classeSelect">
+                        <option value="">Seleziona classe</option>
+                        <option value="1">Classe 1</option>
+                        <option value="2">Classe 2</option>
+                        <option value="3">Classe 3</option>
+                    </select>
+                    <div class="error-msg" id="errClasse">Classe obbligatoria</div>
+                </div>
+
+                <div class="form-group">
+                    <label>Data di Consegna *</label>
+                    <input type="date" id="dataInput">
+                    <div class="error-msg" id="errData">Data obbligatoria</div>
+                </div>
+
+                <div class="form-group">
+                    <label>Descrizione Tavola *</label>
+                    <textarea id="noteTextarea" placeholder="Es. Tavola A4, Superficie rigida, etc..."></textarea>
+                    <div class="error-msg" id="errNote">Descrizione obbligatoria</div>
+                </div>
+
+                <button class="submit-btn" onclick="submitForm()">Conferma Prenotazione</button>
+            </div>
+
+            <!-- Prenotazioni -->
+            <div class="bookings-card" id="bookingsContainer">
+                <h2>Elenco Prenotazioni</h2>
+                <div class="bookings-list" id="bookingsList">
+                    <div class="empty-msg">Nessuna prenotazione</div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        let bookings = JSON.parse(localStorage.getItem('easyTableBookings') || '[]');
+
+        function updateCount() {
+            document.getElementById('toggleBtn').textContent = 'Visualizza Prenotazioni (' + bookings.length + ')';
+        }
+
+        function toggleBookings() {
+            const container = document.getElementById('bookingsContainer');
+            container.classList.toggle('show');
+            renderBookings();
+        }
+
+        function clearErrors() {
+            document.getElementById('errNome').classList.remove('show');
+            document.getElementById('errClasse').classList.remove('show');
+            document.getElementById('errData').classList.remove('show');
+            document.getElementById('errNote').classList.remove('show');
+            document.getElementById('nomeInput').classList.remove('error');
+            document.getElementById('classeSelect').classList.remove('error');
+            document.getElementById('dataInput').classList.remove('error');
+            document.getElementById('noteTextarea').classList.remove('error');
+        }
+
+        function validateForm() {
+            clearErrors();
+            let valid = true;
+
+            const nome = document.getElementById('nomeInput').value.trim();
+            if (!nome) {
+                document.getElementById('errNome').classList.add('show');
+                document.getElementById('nomeInput').classList.add('error');
+                valid = false;
+            }
+
+            const classe = document.getElementById('classeSelect').value;
+            if (!classe) {
+                document.getElementById('errClasse').classList.add('show');
+                document.getElementById('classeSelect').classList.add('error');
+                valid = false;
+            }
+
+            const data = document.getElementById('dataInput').value;
+            if (!data) {
+                document.getElementById('errData').classList.add('show');
+                document.getElementById('dataInput').classList.add('error');
+                valid = false;
+            } else {
+                const selectedDate = new Date(data);
+                const today = new Date();
+                today.setHours(0, 0, 0, 0);
+                if (selectedDate < today) {
+                    document.getElementById('errData').textContent = 'La data non può essere nel passato';
+                    document.getElementById('errData').classList.add('show');
+                    document.getElementById('dataInput').classList.add('error');
+                    valid = false;
+                }
+            }
+
+            const note = document.getElementById('noteTextarea').value.trim();
+            if (!note) {
+                document.getElementById('errNote').classList.add('show');
+                document.getElementById('noteTextarea').classList.add('error');
+                valid = false;
+            }
+
+            return valid;
+        }
+
+        function sendEmailNotification(bookingData) {
+            // Nessun invio di notifiche
+        }
+
+        function submitForm() {
+            if (!validateForm()) return;
+
+            const formData = {
+                nome: document.getElementById('nomeInput').value.trim(),
+                classe: document.getElementById('classeSelect').value,
+                data: document.getElementById('dataInput').value,
+                note: document.getElementById('noteTextarea').value.trim(),
+                dataCreazione: new Date().toLocaleDateString('it-IT'),
+                id: Date.now()
+            };
+
+            sendEmailNotification(formData);
+
+            bookings.push(formData);
+            localStorage.setItem('easyTableBookings', JSON.stringify(bookings));
+
+            const successDiv = document.getElementById('successMsg');
+            successDiv.innerHTML = '<div class="success-msg"><p style="font-size: 18px; font-weight: 700;">Prenotazione confermata!</p></div>';
+
+            document.getElementById('nomeInput').value = '';
+            document.getElementById('classeSelect').value = '';
+            document.getElementById('dataInput').value = '';
+            document.getElementById('noteTextarea').value = '';
+
+            updateCount();
+        // Mostra prenotazioni al caricamento se ce ne sono
+        if (bookings.length > 0) {
+            document.getElementById('bookingsContainer').classList.add('show');
+            renderBookings();
+        }
+            renderBookings();
+
+            setTimeout(function() { successDiv.innerHTML = ''; }, 5000);
+        }
+
+        function formatDate(dateStr) {
+            const d = new Date(dateStr);
+            return d.toLocaleDateString('it-IT', { year: 'numeric', month: 'long', day: 'numeric' });
+        }
+
+        function renderBookings() {
+            const list = document.getElementById('bookingsList');
+            if (bookings.length === 0) {
+                list.innerHTML = '<div class="empty-msg">Nessuna prenotazione</div>';
+                return;
+            }
+
+            let html = '';
+            for (let i = 0; i < bookings.length; i++) {
+                const b = bookings[i];
+                html += '<div class="booking-item">';
+                html += '<div class="booking-header">';
+                html += '<div><div class="booking-name">' + b.nome + '</div><div class="booking-id">ID: ' + b.id + '</div></div>';
+                html += '<button class="delete-btn" onclick="deleteBooking(' + b.id + ')">Elimina</button>';
+                html += '</div>';
+                html += '<div class="booking-grid">';
+                html += '<div class="booking-field"><div class="booking-field-label">Classe</div><div class="booking-field-value">' + b.classe + '</div></div>';
+                html += '<div class="booking-field"><div class="booking-field-label">Data Consegna</div><div class="booking-field-value">' + formatDate(b.data) + '</div></div>';
+                html += '</div>';
+                html += '<div class="booking-note"><div class="booking-note-label">Descrizione Tavola</div><div class="booking-note-text">' + b.note + '</div></div>';
+                html += '<div class="booking-date">Creata il: ' + b.dataCreazione + '</div>';
+                html += '</div>';
+            }
+            list.innerHTML = html;
+        }
+
+        function deleteBooking(id) {
+            bookings = bookings.filter(function(b) { return b.id !== id; });
+            localStorage.setItem('easyTableBookings', JSON.stringify(bookings));
+            updateCount();
+            renderBookings();
+        }
+
+        updateCount();
+    </script>
+
+</body>
+</html>
